@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>firststef · LLM and AI game design</title>
-<meta name="description" content="AI and LLM game design work by firststef. Power Engine, a fighter where a judge model rewrites a character mid fight; Vampire Persuader, a street of doors where code decides whether a model lets you in; GenAI-GE, an engine where only rendering is hard coded; and Streamer UNTIL, a horror game run by a simulated crowd.">
+<meta name="description" content="AI and LLM game design work by firststef. Vampire Persuader, a street of doors where code decides whether a model lets you in; Streamer UNTIL, a horror game run by a simulated crowd; GenAI-GE, an engine where only rendering is hard coded; and Power Engine, a fighter where a judge model rewrites a character mid fight.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -14,10 +14,10 @@
   <div class="wrap">
     <span class="brand"><b>first</b>stef</span>
     <nav class="nav">
-      <a href="#power-engine">Power Engine</a>
       <a href="#vampire-persuader">Vampire Persuader</a>
       <a href="#until">Streamer UNTIL</a>
       <a href="#genai-ge">GenAI-GE</a>
+      <a href="#power-engine">Power Engine</a>
       <a href="games.html">Games</a>
       <a href="#approach">How I work</a>
       <a href="#writing">Writing</a>
@@ -30,45 +30,19 @@
 <header class="hero wrap">
   <span class="kicker">LLM systems &amp; game design</span>
   <h1>I make games that <em>evolve with the player</em>.</h1>
-  <p class="lede">Systems that are not finished when the player arrives. A fighter whose characters are rewritten by what they say out loud, a vampire who has to talk residents into opening their doors, an engine that invents its own rules from a typed sentence, and a horror game whose audience is a simulation you have to learn to read. The recurring question is how much a game can decide at runtime without stopping making sense.</p>
+  <p class="lede">Systems that are not finished when the player arrives. A vampire who has to talk residents into opening their doors, a horror game whose audience is a simulation you have to learn to read, an engine that invents its own rules from a typed sentence, and a fighter whose characters are rewritten by what they say out loud. The recurring question is how much a game can decide at runtime without stopping making sense.</p>
   <div class="cta">
-    <a class="btn" href="power-engine/index.html">Power Engine</a>
-    <a class="btn sub" href="vampire-persuader/index.html">Vampire Persuader</a>
+    <a class="btn" href="vampire-persuader/index.html">Vampire Persuader</a>
+    <a class="btn sub" href="until/index.html">Streamer UNTIL</a>
     <a class="btn sub" href="genai-ge/index.html">GenAI-GE</a>
     <a class="btn sub" href="games.html">All my games</a>
   </div>
 </header>
 
-<!-- 01 POWER ENGINE -->
-<section id="power-engine">
-  <div class="wrap">
-    <div class="section-head"><span class="num">01</span><h2>Power Engine</h2></div>
-    <div class="feature">
-      <div class="ft-body">
-        <span class="kicker">Godot 4.6 · in development</span>
-        <p class="ft-lead">A 3D turn-based fighter where each character is a program, and speaking in character is how you edit it.</p>
-        <p>A fighter can spend a turn talking instead of attacking. Twelve words, and the speaker is committed for six ticks, so a line can be interrupted by a fist. Two models read what was said: a small one decides whether the thought is finished and worth judging, a larger one decides what it costs and what it grants.</p>
-        <p>What comes back is a patch to the speaker's own character program. Combat reads that program live, so the fight after the patch is not the fight before it. The rules of the universe are prose shipped with the scenario, never engine code, which is why the same sentence can be refused in one world and rewarded in another.</p>
-        <div class="pill-row">
-          <span class="pill"><b>Gate</b> and <b>Judge</b> pipeline</span>
-          <span class="pill"><b>Lua</b> character programs</span>
-          <span class="pill"><b>Append-only</b> event log</span>
-          <span class="pill"><b>108</b> automated checks</span>
-        </div>
-        <a class="btn" href="power-engine/index.html">Open the case study</a>
-      </div>
-      <div class="ft-media">
-        <img src="assets/img/power-engine/02-speech-input.png" alt="A fighter spends the turn speaking instead of attacking">
-        <p class="ft-note">Twelve words, and the fighter is locked into the animation while he says them.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 02 VAMPIRE PERSUADER -->
+<!-- 01 VAMPIRE PERSUADER -->
 <section id="vampire-persuader">
   <div class="wrap">
-    <div class="section-head"><span class="num">02</span><h2>Vampire Persuader</h2></div>
+    <div class="section-head"><span class="num">01</span><h2>Vampire Persuader</h2></div>
     <div class="feature">
       <div class="ft-body">
         <span class="kicker">Unreal Engine 5.8 · September 2026 · prototype</span>
@@ -91,10 +65,10 @@
   </div>
 </section>
 
-<!-- 03 STREAMER UNTIL -->
+<!-- 02 STREAMER UNTIL -->
 <section id="until">
   <div class="wrap">
-    <div class="section-head"><span class="num">03</span><h2>Streamer UNTIL</h2></div>
+    <div class="section-head"><span class="num">02</span><h2>Streamer UNTIL</h2></div>
     <div class="feature">
       <div class="ft-body">
         <span class="kicker">Unity · March 2026 · shipped</span>
@@ -117,10 +91,10 @@
   </div>
 </section>
 
-<!-- 04 GENAI-GE -->
+<!-- 03 GENAI-GE -->
 <section id="genai-ge">
   <div class="wrap">
-    <div class="section-head"><span class="num">04</span><h2>GenAI-GE</h2></div>
+    <div class="section-head"><span class="num">03</span><h2>GenAI-GE</h2></div>
     <div class="feature">
       <div class="ft-body">
         <span class="kicker">JavaScript · December 2024 · snapshot</span>
@@ -138,6 +112,32 @@
       <div class="ft-media">
         <a href="genai-ge/index.html"><img src="assets/img/genai-ge/architecture.svg" alt="Architecture map of the GenAI-GE six agent pipeline"></a>
         <p class="ft-note">The whole engine on one page. Full size in the case study.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 POWER ENGINE -->
+<section id="power-engine">
+  <div class="wrap">
+    <div class="section-head"><span class="num">04</span><h2>Power Engine</h2></div>
+    <div class="feature">
+      <div class="ft-body">
+        <span class="kicker">Godot 4.6 · in development</span>
+        <p class="ft-lead">A 3D turn-based fighter where each character is a program, and speaking in character is how you edit it.</p>
+        <p>A fighter can spend a turn talking instead of attacking. Twelve words, and the speaker is committed for six ticks, so a line can be interrupted by a fist. Two models read what was said: a small one decides whether the thought is finished and worth judging, a larger one decides what it costs and what it grants.</p>
+        <p>What comes back is a patch to the speaker's own character program. Combat reads that program live, so the fight after the patch is not the fight before it. The rules of the universe are prose shipped with the scenario, never engine code, which is why the same sentence can be refused in one world and rewarded in another.</p>
+        <div class="pill-row">
+          <span class="pill"><b>Gate</b> and <b>Judge</b> pipeline</span>
+          <span class="pill"><b>Lua</b> character programs</span>
+          <span class="pill"><b>Append-only</b> event log</span>
+          <span class="pill"><b>108</b> automated checks</span>
+        </div>
+        <a class="btn" href="power-engine/index.html">Open the case study</a>
+      </div>
+      <div class="ft-media">
+        <img src="assets/img/power-engine/02-speech-input.png" alt="A fighter spends the turn speaking instead of attacking">
+        <p class="ft-note">Twelve words, and the fighter is locked into the animation while he says them.</p>
       </div>
     </div>
   </div>
