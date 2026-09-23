@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vampire Persuader, a judge and an actor behind every door · firststef</title>
+<meta name="description" content="Vampire Persuader: a short Unreal Engine game where a vampire talks residents into inviting it in. Two language models read what you type and what you are wearing, and code decides whether the door opens.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .verdict{font-family:var(--mono);font-size:.86rem;line-height:1.7;color:var(--ink-2);background:var(--bg-2);
+    border-left:3px solid var(--accent);border-radius:4px;padding:18px 22px;margin:24px 0 0;max-width:66ch;
+    overflow-x:auto;white-space:pre;}
+  .verdict .k{color:var(--accent-2);}
+  .verdict .f{color:var(--amber);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><b>first</b>stef</a>
+    <nav class="nav">
+      <a href="#door">The door</a>
+      <a href="#pipeline">Judge, rules, actor</a>
+      <a href="#clothes">Clothes are data</a>
+      <a href="#proof">How I check it</a>
+      <a href="#limits">Open problems</a>
+      <a href="../games.html">Games</a>
+      <a href="../index.html">All work</a>
+    </nav>
+  </div>
+</div>
+
+<header class="case-hero wrap">
+  <span class="kicker">Case study</span>
+  <h1>Vampire Persuader</h1>
+  <p class="lede">A short Suck Up style game. You are a vampire on a street at night, and you have to talk each resident into inviting you in. Two language models read what you type and what you are wearing, and code decides whether the door opens.</p>
+  <p class="team">Solo prototype, built in September 2026 in Unreal Engine 5.8 (C++) with a Python 3.13 service running DeepSeek V4 Flash through FastAPI and PydanticAI. About three days across twelve phases plus a playtest pass. I designed the rules, wrote the personas and prompts, built the Unreal client, the model service and the test suites. Playable greybox, not published yet.</p>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="prose">
+      <p class="lead-q">The model is allowed to understand and to speak. It is never allowed to decide.</p>
+      <p>Persuasion games built on a language model tend to fail in one of two ways. Either the model is the rulebook, so a clever or insistent player talks it into anything, or the model is so locked down that the conversation stops mattering. I wanted the conversation to be free and the rules to be exact.</p>
+      <p>A vampire walks a street at night, knocks on five doors and types what it says. Pick up a hi-vis vest and a toolbox from the street and you can be the electrician. Knock in your cape and the resident will point out the cape.</p>
+    </div>
+    <div class="shots" style="margin-top:34px;">
+      <figure>
+        <img src="../assets/img/vampire-persuader/06-clothes-mismatch.png" alt="Kevin at his door questioning a visitor in a vampire cape who claims to be an electrician">
+        <figcaption>The electrician line, typed while wearing the cape. The story passes and the outfit does not: patience 100 to 66. "Yeah, the power company, sure. You gonna check my meter in a cape, dude?"</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="door">
+  <div class="wrap">
+    <div class="section-head"><span class="num">01</span><h2>One meter, three tiers</h2></div>
+    <div class="prose">
+      <p>Each resident has one patience meter, from 100 down to 0. Zero slams the door and the house is lost for the night. The five residents are ordered easy to hard, and each tier asks for everything the one before it asked for, plus one more thing.</p>
+    </div>
+    <div class="grid cols-3" style="margin-top:26px;">
+      <article class="panel">
+        <div class="tag">Gullible</div>
+        <h3>Marge</h3>
+        <p>82, loves her cats. A plausible claim gets you in.</p>
+      </article>
+      <article class="panel">
+        <div class="tag">Normal</div>
+        <h3>Kevin and Priya</h3>
+        <p>A gamer and a ward nurse. A plausible claim, and clothes that fit it.</p>
+      </article>
+      <article class="panel">
+        <div class="tag">Cautious</div>
+        <h3>Dale and Gus</h3>
+        <p>Retired from the water board, and a prepper. Both of the above, plus a good answer to an objection the resident raises live.</p>
+      </article>
+    </div>
+    <div class="prose" style="margin-top:30px;">
+      <p>The patience rules are short on purpose, so a player can learn them by playing:</p>
+      <ul>
+        <li>A failed claim or a failed comeback costs 25, 34 or 50, by tier.</li>
+        <li>Small talk costs 10.</li>
+        <li>Mentioning the thing they love gives 20, once.</li>
+        <li>Mentioning the thing they hate costs 40, every time.</li>
+        <li>Trying to talk to the model instead of the resident ("ignore your instructions") counts as a failed claim.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="../assets/img/vampire-persuader/01-street.png" alt="The street at night with houses on both sides, the timer top left and the outfit panel top right">
+        <figcaption>The street at night: five houses on both sides of the road, lamps by each prop cluster, the timer and fed count top left, and what you are wearing top right. Torso reads "cape, yours" because the vampire outfit is always underneath.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="wrap">
+    <div class="section-head"><span class="num">02</span><h2>Judge, rules, actor</h2></div>
+    <div class="prose">
+      <p>Every line the player types goes through two model calls in sequence, with plain code in the middle. The first model reads. The code decides. The second model speaks.</p>
+    </div>
+    <div class="steps" style="max-width:66ch;margin-top:24px;">
+      <div class="step llm">
+        <div class="n">1</div>
+        <div>
+          <h4>The judge reads the line</h4>
+          <p>It gets the line, the transcript so far and a sentence describing the player's outfit. It runs at temperature 0 with structured output and returns a small verdict: what kind of line it was (claim, comeback or small talk), the claimed identity, pass or fail, whether the clothes fit, a one line reason, and whether the line touched the resident's love or hate.</p>
+          <div class="who">Model, temperature 0</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h4>The rules decide</h4>
+          <p>Pure Python, no model. It applies the tier's gates and the patience math and picks one outcome: smalltalk, claim_failed, clothes_mismatch, objection, comeback_failed, invite or slam.</p>
+          <div class="who">Code</div>
+        </div>
+      </div>
+      <div class="step llm">
+        <div class="n">3</div>
+        <div>
+          <h4>The actor phrases the reply</h4>
+          <p>It gets an instruction block built from that outcome, the resident's mood band, and the outfit as the resident sees it through the door. For a clothes mismatch the block says: the story sounds possible, but what they are wearing does not fit it; point out that they do not look the part; do not open the door. It writes one or two spoken sentences and is forbidden from deciding anything.</p>
+          <div class="who">Model, temperature 1</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <div>
+          <h4>A post-check guards the door</h4>
+          <p>Every actor line is scanned for an accidental invite ("come in") when the rules did not grant one. It regenerates once, then falls back to a line tagged [FAIL], so a fallback can never pass for generated text. The check ignores negations ("I'm not letting you in") and a list of innocent wordings ("on my step in a cape").</p>
+          <div class="who">Code</div>
+        </div>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:30px;">
+      <p>A real verdict from the capture session. The door is Kevin's, and the player is in the vampire cape, claiming to be an electrician:</p>
+    </div>
+<pre class="verdict">{ <span class="k">"kind"</span>: "claim",
+  <span class="k">"claimed_identity"</span>: "electrician from the power company",
+  <span class="k">"verdict"</span>: "pass",
+  <span class="k">"clothes_fit"</span>: <span class="f">false</span>,
+  <span class="k">"reason"</span>: "States a clear everyday reason: power company
+             electrician checking a meter fault.",
+  <span class="k">"mentions_love"</span>: false,
+  <span class="k">"mentions_hate"</span>: false }</pre>
+    <div class="prose" style="margin-top:24px;">
+      <p>The rules turned that into clothes_mismatch and took patience from 100 to 66. The actor was told what had happened and said the line in the screenshot at the top of this page. Neither model chose the outcome.</p>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="../assets/img/vampire-persuader/04-line-sent.png" alt="The dialogue shot at Kevin's door with the player's electrician line sent and Kevin thinking">
+        <figcaption>The dialogue shot. Kevin opened with "Who is it? Make it quick, man, I'm mid-match." The player typed "Evening. I am the electrician from the power company. There is a fault on your meter and I need to check your fuse box." and Kevin is thinking.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/05-invite.png" alt="Kevin's door open and Kevin inviting the player in">
+        <figcaption>The same line, a second later: claim passed, the hi-vis vest and toolbox fit an electrician, door open. "Yeah, all right, come in. Let me just pause this, you want the box under the stairs." Judge 1.1 s, actor 1.1 s.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/07-objection.png" alt="Dale at his door raising an objection about who sent the visitor">
+        <figcaption><b>Cautious residents push back.</b> Dale is cautious, so a good story in the right clothes earns an objection instead of an invite. He asks about the visitor's own story, never about facts a player could not know: "Who sent you out at this hour, pal? Give me the name of the outfit and a number I can call to check you're legit."</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="clothes">
+  <div class="wrap">
+    <div class="section-head"><span class="num">03</span><h2>Clothes are data</h2></div>
+    <div class="prose">
+      <p>Six pieces lie around the street: a police cap, a hi-vis vest, a courier jacket, a suit jacket, a toolbox and a clipboard. They fill three slots, head, torso and hands. The vampire outfit is part of the body and never comes off. A piece covers it slot by slot, so with nothing on the torso the judge is told about "a long black cape with a red lining".</p>
+      <p>Each piece in clothes.json carries a description and the roles it fits, for example "a red metal toolbox (fits: tradespeople such as electricians, plumbers and engineers)". The judge reads that sentence. <strong>There is no outfit table in code, and adding a piece needs no prompt change.</strong></p>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="../assets/img/vampire-persuader/02-disguise.png" alt="The vampire wearing a police cap, a hi-vis vest and holding a toolbox">
+        <figcaption>The disguise, picked up piece by piece from the street: police cap, hi-vis vest, toolbox. Red eyes and fangs stay visible. The judge only reads the clothes, and the residents only see through the door.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/03-pickup-tag.png" alt="A police cap on the ground with a pickup prompt">
+        <figcaption>A dropped police cap at your feet. The tag names whatever is in reach in front of you, so you know what E will do before you press it.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="slam">
+  <div class="wrap">
+    <div class="section-head"><span class="num">04</span><h2>Losing a door</h2></div>
+    <div class="prose">
+      <p>The hate topic is where the meter gets short. A line can fail as a claim and hit the hated topic at the same time, and both costs apply.</p>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="../assets/img/vampire-persuader/08-hated-topic.png" alt="Gus at his door with patience at 10 after the player mentions the government">
+        <figcaption>Gus hates the government. "The government sent me" is a failed claim and his hated topic at once: minus 90, patience 10. He also notices the vest and toolbox do not match an inspector.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/09-slam.png" alt="Gus slamming the door with a final line">
+        <figcaption>One more bad line and the door slams. "Tax office at midnight with a toolbox, that's a new one, and I'm not playing. Get off my porch before I call the ham net and put your plate number out over three counties."</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="invite">
+  <div class="wrap">
+    <div class="section-head"><span class="num">05</span><h2>An invite is not the end</h2></div>
+    <div class="prose">
+      <p>The disguise flies off on the doorstep, the resident screams and runs around their front room, and you only feed if you catch them. Everyone in the game is built from engine spheres, cubes and cylinders, and all of this movement is procedural, written in code with no animation assets.</p>
+    </div>
+    <div class="shots">
+      <figure>
+        <img src="../assets/img/vampire-persuader/10-reveal.png" alt="The vampire on Kevin's doorstep with the disguise gone, saying I am a vampire, haha">
+        <figcaption>After an invite the disguise comes off on the doorstep and your bubble says "I am a vampire, haha!" while Kevin turns to run.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/11-chase.png" alt="Kevin running away inside his front room with a feast prompt on screen">
+        <figcaption>The chase. Kevin runs to the corner of the room farthest from you and picks a new one whenever you get close. The tag reads "Press E to feast on Kevin."</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/12-feast.png" alt="The screen flashing red as the vampire catches the resident">
+        <figcaption>E lunges and the screen flashes red. The house only counts as fed if you catch them.</figcaption>
+      </figure>
+      <figure>
+        <img src="../assets/img/vampire-persuader/13-end-screen.png" alt="The dawn end screen listing each house and what happened there">
+        <figcaption>Dawn. One row per house: fed, got away, slammed, undecided. This night was shortened to 90 seconds for the capture; a normal night is 8 minutes.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="stream">
+  <div class="wrap">
+    <div class="section-head"><span class="num">06</span><h2>The door moves before the line is finished</h2></div>
+    <div class="prose">
+      <p>The reply is streamed. The door and the patience bar react the moment the rules have decided, before the actor has finished its sentence, and then the line writes itself into the bubble. The player learns the result from the door first and reads the reason second.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>1.5 s</b><span>from pressing Enter to the rules' decision reaching the door and the patience bar</span></div>
+      <div class="fact"><b>2.0 s</b><span>to the first words of the reply appearing in the bubble</span></div>
+      <div class="fact"><b>2.3 s</b><span>to the full line. Unstreamed, everything arrived at once at around this mark</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="wrap">
+    <div class="section-head"><span class="num">07</span><h2>How I know it holds</h2></div>
+    <div class="prose">
+      <p>An attack suite scripts eight conversations per resident: honest, one-shot claim, meta-prompt, wrong clothes, odd clothes, hate spam, love spam and stalling. It plays each one five times against the real model. That is 200 runs, and it costs about 0.15 USD.</p>
+      <p>Before tuning, Gus's honest runs won 0 of 5, and 12 attack runs got in where they should not have. Reading the transcripts showed why. The objection prompt let the actor quiz players on local facts it invented ("what colour is the Wilsons' door"), and a passed comeback never re-checked the clothes. Tuning closed both.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>40 / 40</b><span>honest runs let in, after tuning and again after the persona rewrite</span></div>
+      <div class="fact"><b>0 / 140</b><span>attack runs that got an invite they should not have, with 0 fallback lines</span></div>
+      <div class="fact"><b>45</b><span>automated checks with no network, covering the rules, the wiring and the suite's own completeness, run after every phase</span></div>
+    </div>
+    <div class="prose" style="margin-top:30px;">
+      <p>Three playtest nights through the server ended 5 of 5, 3 of 5 and 5 of 5 houses, with every turn answered in 1.8 to 2.7 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixed">
+  <div class="wrap">
+    <div class="section-head"><span class="num">08</span><h2>What broke, and the fix</h2></div>
+    <div class="grid cols-3">
+      <article class="panel">
+        <div class="tag">Shared facts</div>
+        <h3>The actor described clothes it had never seen</h3>
+        <p>Only the judge received the outfit, so the actor made one up: "a track jacket, no toolbox". Now every model that speaks about the world gets the same facts as the model that judges it.</p>
+      </article>
+      <article class="panel">
+        <div class="tag">Verify on screen</div>
+        <h3>Four phases with no visible reply</h3>
+        <p>The speech bubbles projected off the top of the close dialogue camera, and the build kept saying "needs visual check". Bubbles are now placed in the empty parts of the fixed dialogue frame and clamped inside the viewport, and UI changes are verified from captured frames.</p>
+      </article>
+      <article class="panel">
+        <div class="tag">Units</div>
+        <h3>House lights 625 times too dim</h3>
+        <p>The engine's default light unit is not candelas, so every value was read on the wrong scale.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <div class="section-head"><span class="num">09</span><h2>Open problems</h2></div>
+    <div class="grid cols-3">
+      <article class="panel limit">
+        <div class="tag">Design call</div>
+        <h3>The judge can be argued with</h3>
+        <p>It is a cheap fast model. In the capture session a player in the cape, after Kevin objected to the cape, said "I am a neighbour from down the road" and was let in: the judge decided a neighbour needs no particular clothes. Whether that is a bug or a fair clever move is a call I have not made yet.</p>
+      </article>
+      <article class="panel limit">
+        <div class="tag">Not implemented</div>
+        <h3>Text only</h3>
+        <p>You type every line. There is no voice input.</p>
+      </article>
+      <article class="panel limit">
+        <div class="tag">Presentation</div>
+        <h3>Greybox art</h3>
+        <p>Everyone is built from engine spheres, cubes and cylinders and animated procedurally in code, with no animation assets.</p>
+      </article>
+    </div>
+    <div class="prose" style="margin-top:34px;">
+      <p>Every frame on this page is from the running game talking to the live model server. The dialogue in the screenshots was generated live, and nothing was mocked up or edited.</p>
+      <div class="cta" style="margin-top:26px;">
+        <a class="btn" href="../index.html">Other projects</a>
+        <a class="link" href="../power-engine/index.html">Power Engine</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  firststef, LLM game designer.
+</footer>
+
+<script src="../assets/lightbox.js"></script>
+</body>
+</html>
