@@ -240,3 +240,7 @@ body.lb-open{overflow:hidden;}
 .play-strip figcaption{color:var(--faint);font-size:.92rem;margin-top:10px;line-height:1.5;}
 .play-link{margin-top:22px;color:var(--faint);}
 @media (max-width:840px){.play-strip{grid-template-columns:1fr;}}
+
+/* three phone screenshots side by side */
+.phone-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.phone-row img{width:100%;border-radius:4px;box-shadow:var(--shadow);}
