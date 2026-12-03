@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>firststef · LLM and AI game design</title>
-<meta name="description" content="AI and LLM game design work by firststef. Vampire Persuader, a street of doors where code decides whether a model lets you in; Streamer UNTIL, a horror game run by a simulated crowd; GenAI-GE, an engine where only rendering is hard coded; and Power Engine, a fighter where a judge model rewrites a character mid fight.">
+<meta name="description" content="AI and LLM game design work by firststef. Vampire Persuader, a street of doors where code decides whether a model lets you in; Streamer UNTIL, a horror game run by a simulated crowd; and GenAI-GE, an engine where only rendering is hard coded.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -17,7 +17,6 @@
       <a href="#vampire-persuader">Vampire Persuader</a>
       <a href="#until">Streamer UNTIL</a>
       <a href="#genai-ge">GenAI-GE</a>
-      <a href="#power-engine">Power Engine</a>
       <a href="#puzzles">Puzzles</a>
       <a href="games.html">Games</a>
       <a href="#approach">How I work</a>
@@ -31,7 +30,7 @@
 <header class="hero wrap">
   <span class="kicker">LLM systems &amp; game design</span>
   <h1>I make games that <em>evolve with the player</em>.</h1>
-  <p class="lede">Systems that are not finished when the player arrives. A vampire who has to talk residents into opening their doors, a horror game whose audience is a simulation you have to learn to read, an engine that invents its own rules from a typed sentence, and a fighter whose characters are rewritten by what they say out loud. The recurring question is how much a game can decide at runtime without stopping making sense.</p>
+  <p class="lede">Systems that are not finished when the player arrives. A vampire who has to talk residents into opening their doors, a horror game whose audience is a simulation you have to learn to read, and an engine that invents its own rules from a typed sentence. The recurring question is how much a game can decide at runtime without stopping making sense.</p>
   <div class="cta">
     <a class="btn" href="vampire-persuader/index.html">Vampire Persuader</a>
     <a class="btn sub" href="until/index.html">Streamer UNTIL</a>
@@ -120,36 +119,10 @@
   </div>
 </section>
 
-<!-- 04 POWER ENGINE -->
-<section id="power-engine">
-  <div class="wrap">
-    <div class="section-head"><span class="num">04</span><h2>Power Engine</h2></div>
-    <div class="feature">
-      <div class="ft-body">
-        <span class="kicker">Godot 4.6 · in development</span>
-        <p class="ft-lead">A 3D turn-based fighter where each character is a program, and speaking in character is how you edit it.</p>
-        <p>A fighter can spend a turn talking instead of attacking. Twelve words, and the speaker is committed for six ticks, so a line can be interrupted by a fist. Two models read what was said: a small one decides whether the thought is finished and worth judging, a larger one decides what it costs and what it grants.</p>
-        <p>What comes back is a patch to the speaker's own character program. Combat reads that program live, so the fight after the patch is not the fight before it. The rules of the universe are prose shipped with the scenario, never engine code, which is why the same sentence can be refused in one world and rewarded in another.</p>
-        <div class="pill-row">
-          <span class="pill"><b>Gate</b> and <b>Judge</b> pipeline</span>
-          <span class="pill"><b>Lua</b> character programs</span>
-          <span class="pill"><b>Append-only</b> event log</span>
-          <span class="pill"><b>108</b> automated checks</span>
-        </div>
-        <a class="btn" href="power-engine/index.html">Open the case study</a>
-      </div>
-      <div class="ft-media">
-        <img src="assets/img/power-engine/02-speech-input.png" alt="A fighter spends the turn speaking instead of attacking">
-        <p class="ft-note">Twelve words, and the fighter is locked into the animation while he says them.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 05 CHESSWORLDS: PUZZLES -->
+<!-- 04 CHESSWORLDS: PUZZLES -->
 <section id="puzzles">
   <div class="wrap">
-    <div class="section-head"><span class="num">05</span><h2>ChessWorlds: Puzzles</h2></div>
+    <div class="section-head"><span class="num">04</span><h2>ChessWorlds: Puzzles</h2></div>
     <div class="feature">
       <div class="ft-body">
         <span class="kicker">Godot · October to November 2026 · on itch.io</span>
@@ -177,13 +150,13 @@
   </div>
 </section>
 
-<!-- 06 GAMES -->
+<!-- 05 GAMES -->
 <section id="games">
   <div class="wrap">
-    <div class="section-head"><span class="num">06</span><h2>Games</h2></div>
+    <div class="section-head"><span class="num">05</span><h2>Games</h2></div>
     <div class="split">
       <div class="media">
-        <img src="assets/img/power-engine/01-combat-loop.png" alt="PowerEngine, two fighters mid match with prediction ghosts">
+        <img src="assets/img/until/until-theatre.jpg" alt="Streamer UNTIL, the chat on the phone in a dark theatre">
         <img src="assets/img/chessworlds-shot1.png" alt="Chess Worlds, the king and the narrator">
       </div>
       <div class="body">
@@ -198,56 +171,56 @@
   </div>
 </section>
 
-<!-- 07 HOW I WORK -->
+<!-- 06 HOW I WORK -->
 <section id="approach">
   <div class="wrap">
-    <div class="section-head"><span class="num">07</span><h2>How I work with models in a game</h2></div>
+    <div class="section-head"><span class="num">06</span><h2>How I work with models in a game</h2></div>
     <div class="grid cols-3">
 
       <article class="panel">
-        <div class="tag">Rules as data</div>
-        <h3>The world's rules are prose, not code</h3>
-        <p>A scenario ships a plain-language description of how its universe works, and the model reasons over it. New behaviour is added by editing that text. Nothing in the engine knows what a vow is.</p>
+        <div class="tag">Rules in code</div>
+        <h3>A model reads, code decides</h3>
+        <p>In Vampire Persuader the judge reads the line and returns a small verdict. Plain Python rules turn that verdict into patience and an outcome, so every number that decides the game is one I set and can tune.</p>
       </article>
 
       <article class="panel">
         <div class="tag">Bounded surface</div>
-        <h3>A model edits values, not behaviour</h3>
-        <p>The judge changes numbers, descriptions and what is available. It does not author new executable behaviour. That boundary is what makes the output safe to apply live and cheap to verify.</p>
+        <h3>The voice only says what happened</h3>
+        <p>The actor model is told the outcome and writes the reply. It is forbidden from deciding anything, and a code check catches an accidental invite, generates the line again once, then falls back to a line marked as a failure, so a fallback never passes for generated text.</p>
+      </article>
+
+      <article class="panel">
+        <div class="tag">Content as data</div>
+        <h3>New content needs no new prompt</h3>
+        <p>Every disguise is a row in a data file, with a description and the roles it fits. In Streamer UNTIL the whole crowd lives in a node graph the team edits without code. Adding content never means rewriting a prompt.</p>
       </article>
 
       <article class="panel">
         <div class="tag">Evidence</div>
-        <h3>Every change is logged and replayable</h3>
-        <p>Loading a character means loading the base program and replaying its history. The log is the story and the audit trail at once, which is also what makes the automated tests possible.</p>
+        <h3>Attacks are a test suite</h3>
+        <p>Each resident faces eight kinds of conversation, five runs each, 200 runs for about 15 cents. After tuning, 40 of 40 honest runs got in and 0 of 140 attacks did. Another 45 checks run with no model at all.</p>
       </article>
 
       <article class="panel">
         <div class="tag">Latency is design</div>
-        <h3>Cheap model first, expensive model rarely</h3>
-        <p>A small model gates the expensive one so most turns never pay for judgement. The wait that remains is shown to the player as the world taking a moment to acknowledge what was said.</p>
-      </article>
-
-      <article class="panel">
-        <div class="tag">Failure</div>
-        <h3>Degrade to a playable game</h3>
-        <p>Server down, timeout, malformed reply: the fight continues without the narrative layer, and the AI opponent simply stays quiet. A model is a feature, not a dependency.</p>
+        <h3>The door reacts before the words arrive</h3>
+        <p>Replies stream, so the door and the patience bar react at 1.5 seconds and the first words show at 2. The wait looks like the resident thinking it over, not like a server.</p>
       </article>
 
       <article class="panel limit">
         <div class="tag">Limits</div>
         <h3>Open problems stay visible</h3>
-        <p>Breach detection for conditional vows is still missing, and restrictions about targeting have no handle in the availability mechanism. Both sit in the case study where a reader can find them.</p>
+        <p>The cheap judge can still be argued with, and GenAI-GE has four structural limits I can point at in the code. Both are written up in their case studies, where a reader can find them.</p>
       </article>
 
     </div>
   </div>
 </section>
 
-<!-- 08 WRITING -->
+<!-- 07 WRITING -->
 <section id="writing">
   <div class="wrap">
-    <div class="section-head"><span class="num">08</span><h2>Writing</h2></div>
+    <div class="section-head"><span class="num">07</span><h2>Writing</h2></div>
     <div class="prose" style="max-width:70ch;margin-bottom:26px;">
       <p>Two posts on where this work is going. The first is the design argument for games that never finish, written after GenAI-GE and answering what that engine could not do. The second is about testing a game that did not exist when the test was written.</p>
     </div>
@@ -316,10 +289,10 @@
   </div>
 </section>
 
-<!-- 09 RÉSUMÉ -->
+<!-- 08 RÉSUMÉ -->
 <section id="resume">
   <div class="wrap">
-    <div class="section-head"><span class="num">09</span><h2>Résumé</h2></div>
+    <div class="section-head"><span class="num">08</span><h2>Résumé</h2></div>
     <div class="split">
       <div class="media resume-media">
         <a class="doc-thumb" href="viewer.html?doc=docs/resume.pdf&amp;title=R%C3%A9sum%C3%A9">
